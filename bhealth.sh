@@ -1,6 +1,13 @@
 #!/bin/bash
-# bhealth v1.2 — B-Suite fleet audit with three-tier healing
+# bhealth v1.4 — B-Suite fleet audit with three-tier healing
 #
+# v1.4 (Dec 13 2026): each Mac writes its own digest, .health/LATEST-<device>.md,
+# in place of the shared .health/LATEST.md. Every Mac rewrote that one file, so
+# two Macs running between syncs always conflicted on it. And a failed
+# `git pull --rebase` is now aborted instead of ignored: on Nov 30 the MacBook
+# Pro's pull hit that conflict, `|| true` hid it, and the repo sat mid-rebase
+# with no branch for two weeks while every daily report committed onto it and
+# none was pushed. safe_pull leaves the repo on main either way.
 # v1.3 (Nov 25 2026): the quiet digest is written before the commit, so LATEST.md
 # no longer stays modified in bsuite-handoffs and trips the hourly bsync.
 # v1.2 (Nov 2 2026): health reports and LATEST.md now go to bsuite-handoffs/.health
@@ -685,6 +692,16 @@ PYEOF
 # Step 9 — Commit and push
 # ============================================================================
 
+# v1.4: pull with rebase, and back out cleanly if it conflicts, so a repo is
+# never left mid-rebase. Returns non-zero when the pull did not complete.
+safe_pull() {
+  if git pull --rebase origin main >/dev/null 2>&1; then return 0; fi
+  if [[ -d .git/rebase-merge || -d .git/rebase-apply ]]; then
+    git rebase --abort >/dev/null 2>&1 || true
+  fi
+  return 1
+}
+
 commit_push() {
   COMMIT_PUSH_OK="false"
   [[ "$MODE" == "--dry-run" ]] && return
@@ -694,7 +711,7 @@ commit_push() {
 
   # bhub (public): manifest and master stub only. Never .health (v1.2).
   cd "$SCRIPT_DIR" || return
-  git pull --rebase origin main >/dev/null 2>&1 || true
+  safe_pull || REPORT_FLAGS+=("bhub pull conflicted and was backed out — the push below may fail: cd $SCRIPT_DIR && git status")
   git add "skills/skills-manifest.json" "HANDOFF-MASTER.md" 2>/dev/null
   if git diff --cached --quiet 2>/dev/null; then
     say "${INFO} bhub: no changes to commit"
@@ -712,9 +729,9 @@ commit_push() {
   # bsuite-handoffs (private): the health report.
   if [[ -d "$HANDOFFS_DIR/.git" ]]; then
     cd "$HANDOFFS_DIR" || return
-    git pull --rebase origin main >/dev/null 2>&1 || true
+    safe_pull || REPORT_FLAGS+=("bsuite-handoffs pull conflicted and was backed out — the push below may fail: cd $HANDOFFS_DIR && git status")
     # v1.3: write the digest BEFORE the commit. It used to be written by
-    # final_summary, after the push, which left .health/LATEST.md modified in
+    # final_summary, after the push, which left the digest modified in
     # bsuite-handoffs. The hourly bsync refuses to fast-forward a dirty repo, so
     # every quiet bhealth run turned the next pull-only runs DEGRADED.
     quiet && write_digest
@@ -759,7 +776,7 @@ update_weekly_marker() {
 # the OS allows, actually notify.
 DIGEST_WRITTEN="false"
 write_digest() {
-  local digest="$HEALTH_DIR/LATEST.md"
+  local digest="$HEALTH_DIR/LATEST-${DEVICE_SLUG}.md"
   mkdir -p "$(dirname "$digest")" 2>/dev/null
   {
     echo "# bhealth — ${DEVICE_NAME} — ${TODAY}"
@@ -780,7 +797,7 @@ write_digest() {
 }
 
 deliver_flags_quietly() {
-  local digest="$HEALTH_DIR/LATEST.md"
+  local digest="$HEALTH_DIR/LATEST-${DEVICE_SLUG}.md"
   # commit_push normally writes the digest so it lands in the commit. Write it
   # here only when that did not happen (dry run, no git auth, repo missing).
   [[ "$DIGEST_WRITTEN" == "true" ]] || write_digest
