@@ -52,6 +52,35 @@ Do this silently before writing anything to him.
 
 If a source is unavailable, say so in one short line and carry on.
 
+### The read report
+
+Set by Brian Sun Dec 13, 2026 (ATH-175), after end of day sessions skipped sources and nothing showed it. Step 2's read comes back as a read report, and you may not write the opening until the report exists.
+
+Dispatch one subagent at the start of Setup with this prompt, filling in the last session time from the agenda document's Reference line:
+
+> Read these 12 sources for Brian's TNB chief of staff session, read only. Write nothing anywhere: no Linear, Slack, mail, calendar, document or card changes. Use the window given for each source; "since last session" means since [last session time, Eastern].
+> 1. Linear, The New Builder team: open issues, plus issues created, changed or commented on since last session.
+> 2. Linear, TNB CRM team: the same.
+> 3. The TNB agenda document "Brian's priority agenda" (`4aa0b7df0286`): its current order.
+> 4. The Morning Brief: the newest document in the Morning Brief project.
+> 5. Gmail inbox: threads since last session.
+> 6. Gmail sent: messages Brian sent since last session.
+> 7. TNB Slack, through the Slack connector: messages and DMs to Brian since last session.
+> 8. The HC Slack DM between Brian and Nico, channel `D09GRAMFLN5`, through the Composio Slack connection to HC Community: `SLACK_FETCH_CONVERSATION_HISTORY` since last session, and `SLACK_FETCH_MESSAGE_THREAD_FROM_A_CONVERSATION` for every message with replies.
+> 9. The content calendar, through the B Content connector: `list_cards` for this week and next week.
+> 10. Google Calendar: today and the next 7 days.
+> 11. Granola: meetings since last session.
+> 12. Past chats: conversations since last session.
+>
+> Return this table first, one row per source, in this order:
+>
+> | Source | Window | Count |
+> |---|---|---|
+>
+> Count is a number with its unit (issues, threads, messages, cards, events, meetings, chats). A source you could not read gets "not read" and the reason (no tool, connector error with its text, timed out). Zero is a count, not "not read". Below the table, for each source you read, list what you found, one line per item, with its id, thread or link, so the session can open it.
+
+When no subagent tool is available, do the same 12 reads yourself and build the same table before anything else. When the subagent marks a source "not read" because it had no tool for it, read that source yourself and fill the row before the opening. Every later step uses the report's findings, and you open the underlying items where a step needs more than the report gives.
+
 ## How to think
 
 Decide which items need his input now. Do not go through the list in order and do not sort by age. Weigh:
@@ -77,7 +106,7 @@ Use "Good morning" before noon Eastern, "Good afternoon" from noon to 5pm, and "
 
 The first message has three parts, in this order.
 
-The whole opening is two short paragraphs at most (set by Brian Sun Dec 6, 2026, who found the old opening was wind-up). The first paragraph carries, in one or two sentences: the greeting, what limits the day if anything does, the heads-up or "Nothing new since [time]", the read count, which names every source ("I read [n] sent and [n] inbox threads, both Slacks, the content calendar, Granola and the Morning Brief"), and the item count. A source that was not read is named as not read in that same sentence. A session of any size, including a second or end of day session, reads every source in Setup; none is dropped because the session is later in the day (set by Brian Mon Dec 7, 2026, after an end of day session skipped the HC Slack DM and the content calendar). The second paragraph is the first item. Example: "Good morning Brian. You have the shiva 2:00 to 4:00 and dinner at 6:45, so I'll keep this to two items. Nothing new for TNB since 5:13 (I read 3 sent and 15 inbox threads)." No "Here is where TNB stands", no "Before we start, here are a few things you need to know".
+The whole opening is two short paragraphs at most (set by Brian Sun Dec 6, 2026, who found the old opening was wind-up). The first paragraph carries, in one or two sentences: the greeting, what limits the day if anything does, the heads-up or "Nothing new since [time]", the read count, which quotes the read report's counts and names every source ("I read 3 sent and 15 inbox threads, 4 TNB Slack and 2 HC DM messages, 6 content cards, 2 Granola meetings and the Morning Brief"), and the item count. Every source the read report marks "not read" is named as not read in that same sentence, with its reason in a few words. A session of any size, including a second or end of day session, reads every source in Setup; none is dropped because the session is later in the day (set by Brian Mon Dec 7, 2026, after an end of day session skipped the HC Slack DM and the content calendar). The second paragraph is the first item. Example: "Good morning Brian. You have the shiva 2:00 to 4:00 and dinner at 6:45, so I'll keep this to two items. Nothing new for TNB since 5:13 (I read 3 sent and 15 inbox threads)." No "Here is where TNB stands", no "Before we start, here are a few things you need to know".
 
 1. The greeting: "Good morning Brian." If today's calendar has something that limits the day, say it in the same sentence or the next.
 2. **The heads-up** (reset by Brian Nov 25, 2026, after the first version ran long and repeated his to-dos). It needs no lead-in sentence. It holds only news that asks nothing of him. One line each, facts only, normally zero to three lines:
@@ -125,7 +154,7 @@ That includes today's day plan on his private combined page: no write to it duri
    - Make the Linear changes (states, due dates, labels, CRM card stages, new issues with `state` set), following `priority-agenda`.
    - Do every other action on the running list: messages, drafts, content cards and calendar blocks. Give the link to each saved draft in the reply.
    - **Write each answer onto its card as a comment:** the decision and the reason he gave, complete enough that the person doing the work can act without asking Brian anything. People learn where Brian stands from these comments and the agenda document, never from Brian having to tell them.
-   - Rewrite the agenda document for today in `priority-agenda`'s structure with the approved order, and update the Reference line in that skill's format with the date, time and sources read.
+   - Rewrite the agenda document for today in `priority-agenda`'s structure with the approved order, and update the Reference line in that skill's format with the date, time and sources read. The sources read are the read report, one entry per row with its count, and every "not read" row with its reason (for example "Linear TNB 38 issues, ... Granola not read (connector error)"), so the next session knows what this one read.
    - Read the document back to confirm it saved.
    - Post the approved summary to #chief-of-staff in HC Slack, after the read-back and before the reply to Brian. The channel is private, has Brian and Nico as its only members, and its id is C0CN4BHDFQ8. HC Slack is not reachable through the TNB Slack connector, so send it through the Composio Slack connection to HC Community, the same route the comms skill uses for Brian-to-Nico DMs: `COMPOSIO_SEARCH_TOOLS` to confirm the slack toolkit is active for HC Community (`T096WPV6QAD`), then `SLACK_SEND_MESSAGE` with `channel` set to `C0CN4BHDFQ8`. Start the message with `{Claude} `. The message holds the recap exactly as Brian approved it, each item named with its code in parentheses, and the date and time in Eastern. Leave out anything from Athena and leave out the combined agenda page link, because Nico reads this channel. Post once per approved session. If this route fails, follow Rule 2 of the comms skill: open the reply to Brian with "NOT SENT: the #chief-of-staff post, <why>." and carry on with the rest.
    - Reply in two or three lines with what he is doing first and the combined agenda page link https://claude.ai/artifact/3jEeHzQGacrHAoJGwWKp5K. If the #chief-of-staff post went out, say so in the first line.
@@ -142,6 +171,7 @@ That includes today's day plan on his private combined page: no write to it duri
 - Do not change, pause or work around Nico's Morning Brief, his generators, or how he files things in Linear.
 - He should never need to open Linear or the document to maintain them.
 - If a code repository is in the working directory, ignore it.
+- **When he says a source was missed** ("you missed X", set by Brian Sun Dec 13, 2026, for the three-day test of the read report), add one comment to the Athena issue ATH-175 right away, without waiting for the close: the source, today's date, and whether the read report listed it as read or not read. This comment is the one exception to the Athena firewall in this skill; it names only the source and the date, never TNB content. Then read the source and carry on.
 
 ## Voice
 

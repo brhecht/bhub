@@ -65,7 +65,7 @@
       "version": "1.0.0",
       "hash": "c224d6294aec2cf696a1a654a5d22d86",
       "updated": "2026-03-23",
-      "changelog": "Initial release \u2014 HC strategic brain with operating plan, expert research, quarterly review protocol. Hash corrected April 9 to match actual source.",
+      "changelog": "Initial release — HC strategic brain with operating plan, expert research, quarterly review protocol. Hash corrected April 9 to match actual source.",
       "status": "archived",
       "archived_note": "Superseded by tnb-strategy as of April 3, 2026. Repo remains for reference but no longer actively maintained."
     },
@@ -134,6 +134,18 @@
       "hash": "5f768201259100479e9f2d05208b536e",
       "updated": "2026-10-09",
       "changelog": "Rewritten for the published read-only page (claude.ai/artifact/SGXi9rHzqsvJ4m9QYVhs9q). The old per-machine Cowork renderer and create_artifact steps are gone; the page is shared by Brian and reads Linear with Nico's own connector. Section list updated to the current document. Hard rule extended: no issue changes because of the agenda."
+    },
+    "tnb-chief-of-staff": {
+      "version": "1.1.0",
+      "hash": "4bed6eabda7f3edd68c9f42f1bce4d36",
+      "updated": "2026-12-13",
+      "changelog": "1.1.0: Read report added to Setup (ATH-175). A subagent reads every Setup source and returns a table of source, window and count, or \"not read\" with the reason; the session builds the table itself when no subagent tool exists. The opening quotes the counts and names every source not read, and the close records the table in the Reference line. New hard rule: when Brian says a source was missed, comment on ATH-175 with the source and date. 1.0.0: claude.ai upload copied into bhub unchanged, Dec 13 2026."
+    },
+    "athena-chief-of-staff": {
+      "version": "1.1.0",
+      "hash": "0c18bf911681bcb23f6aa14c1ad92c15",
+      "updated": "2026-12-13",
+      "changelog": "1.1.0: Read report added to Setup (ATH-175). A subagent reads every Setup source and returns a table of source, window and count, or \"not read\" with the reason; the session builds the table itself when no subagent tool exists. The opening quotes the counts and names every source not read, and the close records the table in the Reference line. New hard rule: when Brian says a source was missed, comment on ATH-175 with the source and date. 1.0.0: claude.ai upload copied into bhub unchanged, Dec 13 2026."
     }
   },
   "devices": {
