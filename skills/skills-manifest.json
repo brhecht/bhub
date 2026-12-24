@@ -215,7 +215,7 @@
       "expert": "unknown",
       "hc-strategy": "unknown",
       "tnb-strategy": "unknown",
-      "last_synced": "2026-12-13",
+      "last_synced": "2026-12-24",
       "pm": "unknown",
       "create-content": "unknown",
       "priority-startup-intel": "unknown",
@@ -235,7 +235,9 @@
       "community-measure": "unknown",
       "priority-agenda": "unknown",
       "priority-agenda-view": "unknown",
-      "content-calendar": "unknown"
+      "content-calendar": "unknown",
+      "tnb-chief-of-staff": "unknown",
+      "athena-chief-of-staff": "unknown"
     },
     "Mac Mini": {
       "comms": "unknown",
