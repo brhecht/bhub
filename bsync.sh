@@ -1,4 +1,7 @@
 #!/bin/bash
+# bsync v2.25 — the hourly run uploads this Mac's writing-check log to the private bsuite-handoffs
+#       repo (writing-check/upload-log.sh), because the Sunday writing check now runs in the cloud
+#       and cannot read a file on a Mac. A failed upload is logged and never fails the sync.
 # bsync v2.24 — deck-ride enrolled (Nov 13 2026). It is The Investor's Ride, a pitch-deck demo page built on the MacBook Pro on Nov 12 and stored in the private repo brhecht/deck-ride. Brian wants to work on it from the Mac mini, so every Mac now clones and pulls it.
 # bsync v2.23.2 — hc-website (dead) and the five live apps builder-bot, muscle-anatomy, saturn-v-anatomy, b-personal-hub and setlist-predictor join SKIP_HANDOFF_CHECK. Brian confirmed Nov 2 2026 the five are live apps on tnb.ai/projects that do not change, so the weekly check stops listing them as missing a handoff. (The 2.23.1 commit of the same day was empty: a test run of bsync reset the mount before the edit was committed. Commit first, test from a scratch BSUITE_DIR.)
 # bsync v2.23 — the hourly Mac sync no longer jams when another Mac pushes first. auto_commit_and_push
@@ -1155,8 +1158,16 @@ ensure_house_style_checks() {
   if bash "$inst" >> "$LOG_FILE" 2>&1; then log "ensure_house_style_checks: installed"; else log "ensure_house_style_checks: install failed, see log"; fi
 }
 
+# v2.25: see writing-check/upload-log.sh. Local Macs only.
+upload_writing_log() {
+  [[ "$ENV" == "local" ]] || return 0
+  local up="$BSUITE_DIR/bhub/writing-check/upload-log.sh"
+  [[ -f "$up" ]] || return 0
+  BSUITE_DIR="$BSUITE_DIR" bash "$up" >> "$LOG_FILE" 2>&1 || log "upload_writing_log: failed, see above"
+}
+
 # --- Main ---
-log "bsync v2.22.0 started (mode: $MODE, apps: ${APPS:-all}, env: $ENV)"
+log "bsync v2.25 started (mode: $MODE, apps: ${APPS:-all}, env: $ENV)"
 SYNC_ISSUES_FILE="$WORK_DIR/sync-issues.txt"
 : > "$SYNC_ISSUES_FILE" 2>/dev/null || true
 setup_git
@@ -1203,6 +1214,7 @@ if [[ "$MODE" == "--pull-only" ]]; then
   # is named on stderr (so it lands in .bsync-stderr.log) and the exit code is non-zero
   # (so launchd records the failure).
   _pull_json="$(pull_repos)"
+  upload_writing_log
   _failed="$(printf '%s' "$_pull_json" \
     | grep -oE '"repo": "[^"]+", "github": "[^"]+", "status": "(failed|clone_failed|skipped_unsafe)"' \
     | grep -oE '^"repo": "[^"]+"' | cut -d'"' -f4 | tr '\n' ' ')"
@@ -1233,7 +1245,7 @@ sync_mount_to_origin
 # Output structured JSON report
 cat <<HEADER
 {
-  "bsync_version": "2.24",
+  "bsync_version": "2.25",
   "timestamp": "$(date -u '+%Y-%m-%dT%H:%M:%SZ')",
   "environment": "$ENV",
   "bsuite_path": "$BSUITE_DIR",
